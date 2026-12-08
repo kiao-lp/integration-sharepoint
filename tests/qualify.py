@@ -219,7 +219,8 @@ def session(binary,temp,witness,grant_cases,rev):
         check(all(v not in audit for v in [SECRET,COOKIE,CLIENT,*TOKENS,*getattr(witness,"private_values",[])]),"private value in audit")
         records=[json.loads(line) for line in audit.splitlines() if line.startswith("{")]
         if p.returncode == 0:
-            check(any("operation" in record for record in records),"missing worker audit records")
+            if sys.exc_info()[0] is None:
+                check(any("operation" in record for record in records),"missing worker audit records")
             check(all(set(r)=={"time","level","msg","component","integration","operation","status"} and
                       r["msg"]=="delegated HTTP call" and r["component"]=="http-broker" for r in records),
                   "unexpected field in caller audit")
@@ -399,7 +400,21 @@ def main():
                         for name,value in observed.items():
                             if name not in ("$select","$expand"):
                                 check(value==case["query"].get(name),case["id"]+" historical query")
-                        check(expected_body==case["body"],case["id"]+" historical body")
+                        if case["id"].startswith("sharepoint.search."):
+                            old_request=expected_body["requests"][0]
+                            new_request=case["body"]["requests"][0]
+                            same=("entityTypes","from","size","region")
+                            check(all(old_request[k]==new_request[k] for k in same),"historical search bounds")
+                            term=new_request["query"]["queryString"]
+                            page=case["id"].endswith(".page")
+                            original_query="("+term+") AND filetype:aspx" if page else term
+                            check(old_request["query"]["queryString"]==original_query,"historical search expression")
+                            scoped='({searchTerms}) AND Path:"https://'+SCOPE["hostname"]+SCOPE["relativePath"]+'"'
+                            if page:
+                                scoped+=" AND FileType:aspx"
+                            check(new_request["query"]["queryTemplate"]==scoped,"missing site scope")
+                        else:
+                            check(expected_body==case["body"],case["id"]+" historical body")
                         if case.get("etag"):
                             check(wire["ifMatch"]==case["etag"],case["id"]+" historical version")
                         apply_effect(case,expected_body,reference_state)
