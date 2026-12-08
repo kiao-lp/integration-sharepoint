@@ -175,6 +175,9 @@
         "path.file": {
           "fromResource": "/file"
         },
+        "query.$select": {
+          "const": "id,name,size,eTag,sharepointIds,parentReference"
+        },
         "header.If-Match": {
           "fromResource": "/etag"
         }
@@ -323,6 +326,9 @@
         },
         "query.$top": {
           "const": "25"
+        },
+        "query.$filter": {
+          "const": "name eq 'Title' or name eq 'Status'"
         }
       },
       "authentication": {

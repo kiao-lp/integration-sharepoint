@@ -1,0 +1,653 @@
+{
+  "sharepoint.search.page": {
+    "requetes": [
+      {
+        "method": "POST",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/search/query",
+        "query": {},
+        "body": {
+          "requests": [
+            {
+              "entityTypes": [
+                "driveItem"
+              ],
+              "query": {
+                "queryString": "(guide) AND filetype:aspx"
+              },
+              "from": 0,
+              "size": 2,
+              "region": "EUR"
+            }
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "hitId": "hit-1",
+          "resource": {
+            "id": "01ENGINEERINGGUIDE",
+            "name": "guide",
+            "sharepointIds": {
+              "siteId": "22222222-2222-4222-8222-222222222222",
+              "webId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        }
+      ],
+      "more": false
+    }
+  },
+  "sharepoint.search.file": {
+    "requetes": [
+      {
+        "method": "POST",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/search/query",
+        "query": {},
+        "body": {
+          "requests": [
+            {
+              "entityTypes": [
+                "driveItem"
+              ],
+              "query": {
+                "queryString": "guide"
+              },
+              "from": 0,
+              "size": 2,
+              "region": "EUR"
+            }
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "hitId": "hit-1",
+          "resource": {
+            "id": "01ENGINEERINGGUIDE",
+            "name": "guide",
+            "sharepointIds": {
+              "siteId": "22222222-2222-4222-8222-222222222222",
+              "webId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        }
+      ],
+      "more": false
+    }
+  },
+  "sharepoint.search.item": {
+    "requetes": [
+      {
+        "method": "POST",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/search/query",
+        "query": {},
+        "body": {
+          "requests": [
+            {
+              "entityTypes": [
+                "listItem"
+              ],
+              "query": {
+                "queryString": "guide"
+              },
+              "from": 0,
+              "size": 2,
+              "region": "EUR"
+            }
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "hitId": "hit-1",
+          "resource": {
+            "id": "01ENGINEERINGGUIDE",
+            "name": "guide",
+            "sharepointIds": {
+              "siteId": "22222222-2222-4222-8222-222222222222",
+              "webId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        }
+      ],
+      "more": false
+    }
+  },
+  "sharepoint.site.get": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333",
+        "query": {},
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333",
+        "displayName": "Engineering"
+      }
+    }
+  },
+  "sharepoint.site.search": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites",
+        "query": {
+          "search": [
+            "Engineering"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333",
+          "displayName": "Engineering"
+        }
+      ]
+    }
+  },
+  "sharepoint.page.list": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/microsoft.graph.sitePage",
+        "query": {
+          "$select": [
+            "id,name,title,webUrl,publishingState"
+          ],
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "55555555-5555-4555-8555-555555555555",
+          "title": "Engineering Guide",
+          "eTag": "\"v1\"",
+          "publishingState": {
+            "level": "checkout",
+            "versionId": "1.1"
+          }
+        }
+      ]
+    }
+  },
+  "sharepoint.page.get": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage",
+        "query": {
+          "$expand": [
+            "canvasLayout"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "title": "Engineering Guide",
+        "eTag": "\"v1\"",
+        "publishingState": {
+          "level": "checkout",
+          "versionId": "1.1"
+        },
+        "canvasLayout": {
+          "horizontalSections": [
+            {
+              "id": "1",
+              "columns": [
+                {
+                  "id": "1",
+                  "webparts": [
+                    {
+                      "id": "66666666-6666-4666-8666-666666666666",
+                      "innerHtml": "<p>Cart</p>"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "sharepoint.list.list": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/lists",
+        "query": {
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "44444444-4444-4444-8444-444444444444",
+          "name": "Tasks"
+        }
+      ]
+    }
+  },
+  "sharepoint.list.columns": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/lists/44444444-4444-4444-8444-444444444444/columns",
+        "query": {
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "column",
+          "name": "Status",
+          "choice": {
+            "choices": [
+              "Open",
+              "Done"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "sharepoint.item.list": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/lists/44444444-4444-4444-8444-444444444444/items",
+        "query": {
+          "$expand": [
+            "fields"
+          ],
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "7",
+          "eTag": "\"v1\"",
+          "fields": {
+            "Title": "Guide",
+            "Status": "Open"
+          }
+        }
+      ]
+    }
+  },
+  "sharepoint.item.get": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/lists/44444444-4444-4444-8444-444444444444/items/7",
+        "query": {
+          "$expand": [
+            "fields"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "7",
+        "eTag": "\"v1\"",
+        "fields": {
+          "Title": "Guide",
+          "Status": "Open"
+        }
+      }
+    }
+  },
+  "sharepoint.item.edit": {
+    "requetes": [
+      {
+        "method": "PATCH",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/lists/44444444-4444-4444-8444-444444444444/items/7/fields",
+        "query": {},
+        "body": {
+          "Status": "Done"
+        },
+        "ifMatch": "\"v1\"",
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "fields": {
+        "Status": "Done"
+      }
+    }
+  },
+  "sharepoint.drive.list": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/drives",
+        "query": {
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "b!Engineering",
+          "name": "Engineering Library"
+        }
+      ]
+    }
+  },
+  "sharepoint.file.list": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGFOLDER/children",
+        "query": {
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "01ENGINEERINGGUIDE",
+          "name": "guide.docx",
+          "eTag": "\"v1\"",
+          "size": 3,
+          "parentReference": {
+            "driveId": "b!Engineering"
+          },
+          "sharepointIds": {
+            "siteId": "22222222-2222-4222-8222-222222222222",
+            "webId": "33333333-3333-4333-8333-333333333333"
+          }
+        }
+      ]
+    }
+  },
+  "sharepoint.file.list_root": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/root/children",
+        "query": {
+          "$top": [
+            "25"
+          ]
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "items": [
+        {
+          "id": "01ENGINEERINGGUIDE",
+          "name": "guide.docx",
+          "eTag": "\"v1\"",
+          "size": 3,
+          "parentReference": {
+            "driveId": "b!Engineering"
+          },
+          "sharepointIds": {
+            "siteId": "22222222-2222-4222-8222-222222222222",
+            "webId": "33333333-3333-4333-8333-333333333333"
+          }
+        }
+      ]
+    }
+  },
+  "sharepoint.file.get": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGGUIDE",
+        "query": {},
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "01ENGINEERINGGUIDE",
+        "name": "guide.docx",
+        "eTag": "\"v1\"",
+        "size": 3,
+        "parentReference": {
+          "driveId": "b!Engineering"
+        },
+        "sharepointIds": {
+          "siteId": "22222222-2222-4222-8222-222222222222",
+          "webId": "33333333-3333-4333-8333-333333333333"
+        }
+      }
+    }
+  },
+  "sharepoint.file.rename": {
+    "requetes": [
+      {
+        "method": "PATCH",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGGUIDE",
+        "query": {},
+        "body": {
+          "name": "reviewed.docx"
+        },
+        "ifMatch": "\"v1\"",
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "01ENGINEERINGGUIDE",
+        "name": "reviewed.docx",
+        "eTag": "\"v2\"",
+        "size": 3,
+        "parentReference": {
+          "driveId": "b!Engineering"
+        },
+        "sharepointIds": {
+          "siteId": "22222222-2222-4222-8222-222222222222",
+          "webId": "33333333-3333-4333-8333-333333333333"
+        }
+      }
+    }
+  },
+  "sharepoint.page.edit": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "PATCH",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage",
+        "query": {},
+        "body": {
+          "@odata.type": "#microsoft.graph.sitePage",
+          "title": "Reviewed"
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionHistorique": {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "title": "Reviewed"
+    }
+  },
+  "sharepoint.page.publish": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "POST",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage/publish",
+        "query": {},
+        "avecBearer": true
+      }
+    ],
+    "projectionHistorique": {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "publicationRequested": true
+    }
+  },
+  "sharepoint.part.edit": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage/webParts/66666666-6666-4666-8666-666666666666",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "PATCH",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage/webParts/66666666-6666-4666-8666-666666666666",
+        "query": {},
+        "body": {
+          "@odata.type": "#microsoft.graph.textWebPart",
+          "innerHtml": "<p>Reviewed</p>"
+        },
+        "avecBearer": true
+      }
+    ],
+    "projectionHistorique": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "innerHtml": "<p>Reviewed</p>"
+    }
+  },
+  "sharepoint.part.get": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/sites/example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333/pages/55555555-5555-4555-8555-555555555555/microsoft.graph.sitePage/webParts/66666666-6666-4666-8666-666666666666",
+        "query": {},
+        "avecBearer": true
+      }
+    ],
+    "projectionCommune": {
+      "result": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "innerHtml": "<p>Cart</p>"
+      }
+    }
+  },
+  "sharepoint.file.replace": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGGUIDE",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "PUT",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGGUIDE/content",
+        "query": {},
+        "sha256Corps": "a90a10503fbfc95789ff38a1bb5039cb71869ab9c0eb1cb51c4a9099f2933c6b",
+        "ifMatch": "\"v1\"",
+        "avecBearer": true
+      }
+    ],
+    "projectionHistorique": {
+      "id": "01ENGINEERINGGUIDE"
+    }
+  },
+  "sharepoint.file.download": {
+    "requetes": [
+      {
+        "method": "GET",
+        "host": "graph.microsoft.com",
+        "path": "/v1.0/drives/b!Engineering/items/01ENGINEERINGGUIDE/content",
+        "query": {},
+        "avecBearer": true
+      },
+      {
+        "method": "GET",
+        "host": "example.sharepoint.com",
+        "path": "/fixture-download",
+        "query": {},
+        "avecBearer": false
+      }
+    ],
+    "sha256Octets": "a90a10503fbfc95789ff38a1bb5039cb71869ab9c0eb1cb51c4a9099f2933c6b"
+  }
+}

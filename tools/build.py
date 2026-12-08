@@ -10,6 +10,7 @@ for name in ("tenant","web","collection"):
     assert str(UUID(cfg[name])) == cfg[name]
 assert re.fullmatch(r"[a-z0-9-]+\.sharepoint\.com",cfg["hostname"])
 assert re.fullmatch(r"/sites/[A-Za-z0-9_-]+",cfg["relativePath"])
+assert all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", col) for col in cfg["columns"])
 site_id = ",".join(cfg[key] for key in ("hostname","collection","web"))
 site_url = "https://" + cfg["hostname"] + cfg["relativePath"]
 token_url = "https://login.microsoftonline.com/" + cfg["tenant"] + "/oauth2/v2.0/token"
@@ -130,7 +131,8 @@ def site_content():
               response=layout_part,public=obj({"result":layout_part}),select={"result":""},
               equals=[equal("/id","part")],pending="page-version-and-text-part-check")
     collection("list.list",site + "/lists",list_row)
-    collection("list.columns",listing + "/columns",col_row)
+    column_filter = " or ".join("name eq '" + col + "'" for col in cfg["columns"])
+    collection("list.columns",listing + "/columns",col_row,query=[constant_query("$filter",column_filter)])
     columns = ",".join(cfg["columns"])
     expand = constant_query("$expand","fields($select=" + columns + ")")
     collection("item.list",listing + "/items",item_row,query=[expand])
@@ -150,7 +152,7 @@ def documents():
                checks=[each("/value","/parentReference/driveId","drive")])
     identity = [equal("/id","file"),equal("/parentReference/driveId","drive")]
     single("file.get",file,file_row,query=[select],equals=identity)
-    operation("file.rename","PATCH",file,condition=True,body=obj({"name":string(180,r"^[A-Za-z0-9_-][A-Za-z0-9_. -]*$")}),
+    operation("file.rename","PATCH",file,condition=True,query=[select],body=obj({"name":string(180,r"^[A-Za-z0-9_-][A-Za-z0-9_. -]*$")}),
         bindings={"body#/name":parameter("name")},response=file_row,public=obj({"result":file_row}),
         select={"result":""},equals=identity)
     operation("file.download","GET",file + "/content",status=200,response={"type":"string","format":"binary"},

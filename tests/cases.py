@@ -50,7 +50,7 @@ def cases():
               {**page,"canvasLayout":{"horizontalSections":[{"id":"1","columns":[{"id":"1","webparts":[{"id":PART,"innerHtml":"<p>Cart</p>"}]}]}]}})
     yield one("part.get",PAGE_PATH+"/webParts/"+PART,{"page":PAGE,"part":PART},{},{"id":PART,"innerHtml":"<p>Cart</p>"})
     yield listing("list.list",SITE_PATH+"/lists",{},{},{"id":LIST,"name":"Tasks"})
-    yield listing("list.columns",SITE_PATH+"/lists/"+LIST+"/columns",{"list":LIST},{},{"id":"column","name":"Status","choice":{"choices":["Open","Done"]}})
+    yield listing("list.columns",SITE_PATH+"/lists/"+LIST+"/columns",{"list":LIST},{"$filter":"name eq 'Title' or name eq 'Status'"},{"id":"column","name":"Status","choice":{"choices":["Open","Done"]}})
     query={"$expand":"fields($select=Title,Status)"}
     yield listing("item.list",SITE_PATH+"/lists/"+LIST+"/items",{"list":LIST},query,item)
     yield one("item.get",ITEM_PATH,{"list":LIST,"item":"7"},query,item)
@@ -63,4 +63,4 @@ def cases():
     yield one("file.get",FILE_PATH,{"drive":DRIVE,"file":FILE},select,FILE_ROW)
     updated={**FILE_ROW,"name":"reviewed.docx","eTag":'"v2"'}
     yield call("file.rename","PATCH",FILE_PATH,{"drive":DRIVE,"file":FILE,"etag":ETAG},{"name":"reviewed.docx"},
-               {},{"name":"reviewed.docx"},updated,{"result":updated},condition=ETAG)
+               select,{"name":"reviewed.docx"},updated,{"result":updated},condition=ETAG)

@@ -1324,6 +1324,14 @@
           },
           {
             "in": "query",
+            "name": "$filter",
+            "schema": {
+              "const": "name eq 'Title' or name eq 'Status'"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
             "name": "$skiptoken",
             "required": false,
             "schema": {
@@ -2220,6 +2228,14 @@
               "enum": [
                 "01ENGINEERINGGUIDE"
               ]
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "$select",
+            "schema": {
+              "const": "id,name,size,eTag,sharepointIds,parentReference"
             },
             "required": true
           },
