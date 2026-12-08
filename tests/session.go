@@ -32,7 +32,7 @@ type loopback struct {
 }
 
 func (l loopback) RoundTrip(r *http.Request) (*http.Response, error) {
-	if r.URL.Scheme != "https" || r.URL.Host != l.service && r.URL.Host != l.issuer {
+	if r.URL.Scheme != "https" || r.URL.Host != l.service && r.URL.Host != l.issuer && r.URL.Host != "example.sharepoint.com" {
 		return nil, fmt.Errorf("unexpected witness origin")
 	}
 	req := r.Clone(r.Context())

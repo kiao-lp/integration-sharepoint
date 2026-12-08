@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Call a named operation through the execution's private Unix socket."""
 import argparse
+import base64
+import hashlib
 import http.client
 import json
 import os
 import socket
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +41,27 @@ class PrivateHTTP(http.client.HTTPConnection):
         self.sock.connect(os.environ["KIAO_CHANNEL_SOCKET"])
 
 
-def send(envelope):
+def write_artifact(response, output, policy, resource):
+    if response.getheader("Content-Type") != policy["mediaType"]:
+        raise ValueError("unexpected artifact type")
+    data = read_input(response, policy["maxBytes"])
+    checksum = hashlib.sha256(data).hexdigest()
+    if checksum != resource["sha256"]:
+        raise ValueError("unexpected artifact digest")
+    # Link the verified bytes into place atomically, even if another caller chose this path.
+    temp = None
+    try:
+        with NamedTemporaryFile(dir=output.parent, delete=False) as f:
+            temp = f.name
+            f.write(data)
+        os.link(temp, output)
+    finally:
+        if temp is not None:
+            os.unlink(temp)
+    return {"output":str(output),"bytes":len(data),"sha256":checksum}
+
+
+def send(envelope, output=None, artifact=None):
     data = json.dumps(envelope, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
     if len(data) > 65536:
         raise ValueError("request too large")
@@ -46,6 +69,12 @@ def send(envelope):
     try:
         connection.request("POST", "/delegate/http", body=data, headers={"Content-Type":"application/json"})
         response = connection.getresponse()
+        if artifact and 200 <= response.status < 300:
+            return 0, write_artifact(response, output, artifact, envelope["resource"])
+        if response.status == 204 and envelope["operation"] == "sharepoint.page.publish":
+            if response.read(1):
+                raise ValueError("expected an empty acknowledgement")
+            return 0, {"status":204, "id":envelope["resource"]["page"], "publicationRequested":True}
         body = load_json(read_input(response, 262144))
         if not isinstance(body, dict):
             raise ValueError("invalid response")
@@ -63,6 +92,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", help="operationId, short name, or list")
     parser.add_argument("--input", type=Path, help="JSON with resource and parameters (default: stdin)")
+    parser.add_argument("--output", type=Path, help="new local file for an approved download")
+    parser.add_argument("--source", type=Path, help="bounded local file for file.replace")
     args = parser.parse_args()
     operations = load_json((ROOT / "operations.json").read_bytes())
     if args.operation == "list":
@@ -71,8 +102,11 @@ def main():
     if op not in operations:
         return 2, {"code":"unknown_operation"}
     entry = operations[op]
-    if "requires" in entry:
-        return 2, {"code":"worker_capability_required","capability":entry["requires"]}
+    artifact = entry.get("artifact")
+    if bool(args.output) != bool(artifact) or args.output and os.path.lexists(args.output):
+        return 2, {"code":"expected_new_artifact_destination"}
+    if args.source and op != "sharepoint.file.replace":
+        raise ValueError("unexpected source")
     if args.input:
         with args.input.open("rb") as f:
             call = load_json(read_input(f))
@@ -80,7 +114,13 @@ def main():
         call = load_json(read_input(sys.stdin.buffer))
     if not isinstance(call, dict) or set(call) != {"resource","parameters"} or not all(isinstance(v,dict) for v in call.values()):
         raise ValueError("invalid envelope")
-    return send({"integration":SERVICE,"operation":op,**call})
+    if args.source:
+        if "payload" in call["parameters"]:
+            raise ValueError("duplicate payload")
+        with args.source.open("rb") as stream:
+            data = read_input(stream, 32768)
+        call["parameters"]["payload"] = base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+    return send({"integration":SERVICE,"operation":op,**call}, args.output, artifact)
 
 
 if __name__ == "__main__":

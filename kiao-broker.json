@@ -2,12 +2,186 @@
   "schemaVersion": 1,
   "integration": "sharepoint",
   "contracts": [
+    "contracts/preflight.json",
     "contracts/search-file.json",
     "contracts/search-item.json",
     "contracts/search-page.json",
     "openapi.json"
   ],
   "operations": {
+    "sharepoint.check.drives": {
+      "contract": "contracts/preflight.json",
+      "resourceSchema": "contracts/preflight.json#/components/schemas/CheckDrivesResource",
+      "bindings": {
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "query.$select": {
+          "const": "id"
+        },
+        "query.$top": {
+          "const": "25"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "contracts/preflight.json#/components/schemas/CheckDrivesPublic",
+          "select": {
+            "items": "/value"
+          },
+          "filterRows": {
+            "items": {
+              "allow": "/drives",
+              "fields": {
+                "/id": ""
+              }
+            }
+          }
+        }
+      },
+      "pagination": {
+        "next": "/@odata.nextLink",
+        "query": "$skiptoken",
+        "items": "items",
+        "maxPages": 4
+      }
+    },
+    "sharepoint.check.file": {
+      "contract": "contracts/preflight.json",
+      "resourceSchema": "contracts/preflight.json#/components/schemas/CheckFileResource",
+      "bindings": {
+        "path.drive": {
+          "fromResource": "/drives/0"
+        },
+        "path.file": {
+          "fromResource": "/file"
+        },
+        "query.$select": {
+          "const": "id,parentReference,sharepointIds,eTag,file,folder"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "contracts/preflight.json#/components/schemas/CheckFilePublic",
+          "select": {
+            "etag": "/eTag"
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/file"
+            },
+            {
+              "body": "/parentReference/driveId",
+              "resource": "/drives/0"
+            }
+          ]
+        }
+      }
+    },
+    "sharepoint.check.page": {
+      "contract": "contracts/preflight.json",
+      "resourceSchema": "contracts/preflight.json#/components/schemas/CheckPageResource",
+      "bindings": {
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "path.page": {
+          "fromResource": "/page"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "contracts/preflight.json#/components/schemas/CheckPagePublic",
+          "select": {
+            "etag": "/eTag"
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/page"
+            }
+          ]
+        }
+      }
+    },
+    "sharepoint.check.part": {
+      "contract": "contracts/preflight.json",
+      "resourceSchema": "contracts/preflight.json#/components/schemas/CheckPartResource",
+      "bindings": {
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "path.page": {
+          "fromResource": "/page"
+        },
+        "path.part": {
+          "fromResource": "/part"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "contracts/preflight.json#/components/schemas/CheckPartPublic",
+          "select": {
+            "id": "/id"
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/part"
+            }
+          ]
+        }
+      }
+    },
+    "sharepoint.check.site": {
+      "contract": "contracts/preflight.json",
+      "resourceSchema": "contracts/preflight.json#/components/schemas/CheckSiteResource",
+      "bindings": {
+        "path.site": {
+          "fromResource": "/site"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "contracts/preflight.json#/components/schemas/CheckSitePublic",
+          "select": {
+            "id": "/id"
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/site"
+            }
+          ]
+        }
+      }
+    },
     "sharepoint.drive.list": {
       "contract": "openapi.json",
       "resourceSchema": "openapi.json#/components/schemas/DriveListResource",
@@ -37,6 +211,44 @@
         "query": "$skiptoken",
         "items": "items",
         "maxPages": 4
+      }
+    },
+    "sharepoint.file.download": {
+      "contract": "openapi.json",
+      "resourceSchema": "openapi.json#/components/schemas/FileDownloadResource",
+      "bindings": {
+        "path.drive": {
+          "fromResource": "/drives/0"
+        },
+        "path.file": {
+          "fromResource": "/file"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "preflight": [
+        {
+          "operationId": "sharepoint.check.site"
+        },
+        {
+          "operationId": "sharepoint.check.drives"
+        },
+        {
+          "operationId": "sharepoint.check.file",
+          "version": {
+            "body": "/etag",
+            "resource": "/etag"
+          }
+        }
+      ],
+      "maxRedirects": 1,
+      "artifact": {
+        "mediaType": "application/octet-stream",
+        "maxBytes": 1048576,
+        "sha256FromResource": "/sha256"
       }
     },
     "sharepoint.file.get": {
@@ -205,6 +417,65 @@
           ]
         }
       }
+    },
+    "sharepoint.file.replace": {
+      "contract": "openapi.json",
+      "resourceSchema": "openapi.json#/components/schemas/FileReplaceResource",
+      "bindings": {
+        "path.drive": {
+          "fromResource": "/drives/0"
+        },
+        "path.file": {
+          "fromResource": "/file"
+        },
+        "header.If-Match": {
+          "fromResource": "/etag"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "openapi.json#/components/schemas/FileReplacePublic",
+          "select": {
+            "result": ""
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/file"
+            },
+            {
+              "body": "/parentReference/driveId",
+              "resource": "/drives/0"
+            }
+          ]
+        }
+      },
+      "requestBody": {
+        "mediaType": "application/octet-stream",
+        "maxBytes": 32768,
+        "base64urlFromParameters": "/payload",
+        "sha256FromResource": "/sha256"
+      },
+      "preflight": [
+        {
+          "operationId": "sharepoint.check.site"
+        },
+        {
+          "operationId": "sharepoint.check.drives"
+        },
+        {
+          "operationId": "sharepoint.check.file",
+          "version": {
+            "body": "/etag",
+            "resource": "/etag"
+          }
+        }
+      ]
     },
     "sharepoint.item.edit": {
       "contract": "openapi.json",
@@ -382,6 +653,61 @@
         "maxPages": 4
       }
     },
+    "sharepoint.page.edit": {
+      "contract": "openapi.json",
+      "resourceSchema": "openapi.json#/components/schemas/PageEditResource",
+      "bindings": {
+        "body#/@odata.type": {
+          "const": "#microsoft.graph.sitePage"
+        },
+        "body#/title": {
+          "fromParameters": "/title"
+        },
+        "body#/description": {
+          "fromParameters": "/description"
+        },
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "path.page": {
+          "fromResource": "/page"
+        },
+        "header.If-Match": {
+          "fromResource": "/etag"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "openapi.json#/components/schemas/PageEditPublic",
+          "select": {
+            "result": ""
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/page"
+            }
+          ]
+        }
+      },
+      "preflight": [
+        {
+          "operationId": "sharepoint.check.site"
+        },
+        {
+          "operationId": "sharepoint.check.page",
+          "version": {
+            "body": "/etag",
+            "resource": "/etag"
+          }
+        }
+      ]
+    },
     "sharepoint.page.get": {
       "contract": "openapi.json",
       "resourceSchema": "openapi.json#/components/schemas/PageGetResource",
@@ -449,6 +775,101 @@
         "items": "items",
         "maxPages": 4
       }
+    },
+    "sharepoint.page.publish": {
+      "contract": "openapi.json",
+      "resourceSchema": "openapi.json#/components/schemas/PagePublishResource",
+      "bindings": {
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "path.page": {
+          "fromResource": "/page"
+        },
+        "header.If-Match": {
+          "fromResource": "/etag"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "204": {
+          "empty": true
+        }
+      },
+      "preflight": [
+        {
+          "operationId": "sharepoint.check.site"
+        },
+        {
+          "operationId": "sharepoint.check.page",
+          "version": {
+            "body": "/etag",
+            "resource": "/etag"
+          }
+        }
+      ]
+    },
+    "sharepoint.part.edit": {
+      "contract": "openapi.json",
+      "resourceSchema": "openapi.json#/components/schemas/PartEditResource",
+      "bindings": {
+        "body#/@odata.type": {
+          "const": "#microsoft.graph.textWebPart"
+        },
+        "body#/innerHtml": {
+          "fromParameters": "/html"
+        },
+        "path.site": {
+          "fromResource": "/site"
+        },
+        "path.page": {
+          "fromResource": "/page"
+        },
+        "path.part": {
+          "fromResource": "/part"
+        },
+        "header.If-Match": {
+          "fromResource": "/etag"
+        }
+      },
+      "authentication": {
+        "connectionType": "sharepoint",
+        "scheme": "graphApplication",
+        "exchange": "graph"
+      },
+      "response": {
+        "200": {
+          "publicSchema": "openapi.json#/components/schemas/PartEditPublic",
+          "select": {
+            "result": ""
+          },
+          "requireEqual": [
+            {
+              "body": "/id",
+              "resource": "/part"
+            }
+          ]
+        }
+      },
+      "preflight": [
+        {
+          "operationId": "sharepoint.check.site"
+        },
+        {
+          "operationId": "sharepoint.check.part"
+        },
+        {
+          "operationId": "sharepoint.check.page",
+          "version": {
+            "body": "/etag",
+            "resource": "/etag"
+          }
+        }
+      ]
     },
     "sharepoint.part.get": {
       "contract": "openapi.json",

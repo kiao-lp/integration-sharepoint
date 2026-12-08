@@ -1,0 +1,12 @@
+{
+  "resource": {
+    "site": "example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333",
+    "drives": [
+      "b!Engineering"
+    ],
+    "file": "01ENGINEERINGGUIDE",
+    "etag": "\"v1\"",
+    "sha256": "a90a10503fbfc95789ff38a1bb5039cb71869ab9c0eb1cb51c4a9099f2933c6b"
+  },
+  "parameters": {}
+}

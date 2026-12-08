@@ -16,7 +16,7 @@ site_url = "https://" + cfg["hostname"] + cfg["relativePath"]
 token_url = "https://login.microsoftonline.com/" + cfg["tenant"] + "/oauth2/v2.0/token"
 scheme = {"type":"oauth2","flows":{"clientCredentials":{"tokenUrl":token_url,"scopes":{}}}}
 pkg = Package("sharepoint","graphApplication",scheme,"https://graph.microsoft.com",
-              {"site":fixed(site_id)}, "0.1.0")
+              {"site":fixed(site_id)}, "0.2.0")
 site = "/v1.0/sites/{site}"
 page = site + "/pages/{page}/microsoft.graph.sitePage"
 listing = site + "/lists/{list}"
@@ -108,6 +108,51 @@ def search():
             resources={"web":fixed(cfg["web"])})
 
 
+digest = string(64, r"^[0-9a-f]{64}$")
+drives = array(ids["drive"], 1, 1)
+page_type = fixed("#microsoft.graph.sitePage")
+part_type = fixed("#microsoft.graph.textWebPart")
+native_binary = {"type":"string", "format":"binary"}
+file_keys = {"site":ids["site"], "drives":drives, "file":ids["file"], "etag":etag, "sha256":digest}
+
+
+def guard(name, version=False):
+    check = {"operationId": "sharepoint.check." + name}
+    if version:
+        check["version"] = {"body": "/etag", "resource": "/etag"}
+    return check
+
+
+def checked_reads():
+    fields = {**file_keys, "page":ids["page"], "part":ids["part"]}
+    doc = "contracts/preflight.json"
+    def read(name, path, required, response, public, select, equals, *, extra=(), bindings=None):
+        path_params = [(loc, key, schema, (bindings or {}).get(key, source), req)
+                       for loc,key,schema,source,req in params(path)]
+        pkg.operation("check." + name, "GET", path, file=doc, resource_schema=obj(fields, required),
+            params=[*path_params,*extra], response=response, public=public, select=select, equals=equals, internal=True)
+    value = obj({"id":guid})
+    read("site", site, ["site"], site_row, value, {"id":"/id"}, [equal("/id","site")])
+    version = obj({"etag":etag})
+    read("page", page, ["site","page","etag"], obj({"id":guid,"@odata.type":page_type,"eTag":etag}, open=True),
+         version, {"etag":"/eTag"}, [equal("/id","page")])
+    read("part", page+"/webParts/{part}", ["site","page","part"],
+         obj({"id":guid,"@odata.type":part_type}, open=True), value, {"id":"/id"}, [equal("/id","part")])
+    drive_id = obj({"id":guid})
+    page_of_drives = obj({"value":array(obj({"id":guid}, open=True),50),"@odata.nextLink":cursor_schema}, ["value"], open=True)
+    pkg.operation("check.drives","GET",site+"/drives",file=doc,internal=True,
+        resource_schema=obj(fields, ["site","drives"]), params=[*params(site),constant_query("$select","id"),constant_query("$top","25")],
+        page=True, response=page_of_drives, public=obj({"items":array(drive_id,1,1)}), select={"items":"/value"},
+        filter_rows={"items":{"allow":"/drives","fields":{"/id":""}}})
+    file_meta = obj({"id":guid,"parentReference":obj({"driveId":guid},open=True),
+                     "sharepointIds":share_ids,"eTag":etag,"file":obj({}, [], open=True)}, open=True)
+    file_meta["not"] = {"required":["folder"]}
+    read("file", file, list(file_keys), file_meta, version, {"etag":"/eTag"},
+         [equal("/id","file"),equal("/parentReference/driveId","drives/0")],
+         extra=[constant_query("$select","id,parentReference,sharepointIds,eTag,file,folder")],
+         bindings={"drive":resource("drives/0")})
+
+
 def site_content():
     single("site.get",site,site_row,equals=[equal("/id","site")])
     collection("site.search","/v1.0/sites",site_row,query=[constant_query("search",cfg["relativePath"].split("/")[-1])],
@@ -115,21 +160,19 @@ def site_content():
     collection("page.list",site + "/pages/microsoft.graph.sitePage",page_row,
                query=[constant_query("$select","id,name,title,publishingState,eTag")])
     single("page.get",page,page_row,query=[constant_query("$expand","canvasLayout")],equals=[equal("/id","page")])
-    page_type = fixed("#microsoft.graph.sitePage")
     changes = obj({"@odata.type":page_type,"title":text,"description":text},["@odata.type"])
     changes["minProperties"] = 2
     operation("page.edit","PATCH",page,condition=True,body=changes,bindings={"body#/@odata.type":page_type,
               "body#/title":parameter("title"),"body#/description":parameter("description")},
               response=page_row,public=obj({"result":page_row}),select={"result":""},equals=[equal("/id","page")],
-              pending="page-version-check")
-    operation("page.publish","POST",page + "/publish",condition=True,status=204,pending="page-version-check-and-empty-response")
-    part_type = fixed("#microsoft.graph.textWebPart")
+              preflight=[guard("site"),guard("page",True)])
+    operation("page.publish","POST",page + "/publish",condition=True,status=204,empty=True,preflight=[guard("site"),guard("page",True)])
     part_path = page + "/webParts/{part}"
     single("part.get",part_path,layout_part,equals=[equal("/id","part")])
     operation("part.edit","PATCH",part_path,condition=True,body=obj({"@odata.type":part_type,"innerHtml":text}),
               bindings={"body#/@odata.type":part_type,"body#/innerHtml":parameter("html")},
               response=layout_part,public=obj({"result":layout_part}),select={"result":""},
-              equals=[equal("/id","part")],pending="page-version-and-text-part-check")
+              equals=[equal("/id","part")],preflight=[guard("site"),guard("part"),guard("page",True)])
     collection("list.list",site + "/lists",list_row)
     column_filter = " or ".join("name eq '" + col + "'" for col in cfg["columns"])
     collection("list.columns",listing + "/columns",col_row,query=[constant_query("$filter",column_filter)])
@@ -155,16 +198,26 @@ def documents():
     operation("file.rename","PATCH",file,condition=True,query=[select],body=obj({"name":string(180,r"^[A-Za-z0-9_-][A-Za-z0-9_. -]*$")}),
         bindings={"body#/name":parameter("name")},response=file_row,public=obj({"result":file_row}),
         select={"result":""},equals=identity)
-    operation("file.download","GET",file + "/content",status=200,response={"type":"string","format":"binary"},
-        response_media="application/octet-stream",pending="private-graph-download",
-        extra_responses={"302":{"description":"Temporary download URL consumed privately by the worker",
+    checked = [guard("site"),guard("drives"),guard("file",True)]
+    content_path = file+"/content"
+    target = [("path","drive",ids["drive"],resource("drives/0"),True),
+              ("path","file",ids["file"],resource("file"),True)]
+    media = "application/octet-stream"
+    pkg.operation("file.download","GET",content_path,resource_schema=obj(file_keys),params=target,
+        response=native_binary,response_media=media,preflight=checked,redirects=1,
+        artifact={"mediaType":media,"maxBytes":1048576,"sha256FromResource":"/sha256"},
+        extra_responses={"302":{"description":"Private temporary download",
                                 "headers":{"Location":{"schema":{"type":"string","format":"uri"}}}}})
-    operation("file.replace","PUT",file + "/content",condition=True,body={"type":"string","format":"binary"},
-        request_media="application/octet-stream",response=file_row,pending="file-version-check-and-binary-request")
+    pkg.operation("file.replace","PUT",content_path,resource_schema=obj(file_keys),
+        params=[*target,("header","If-Match",etag,resource("etag"),True)],body=native_binary,
+        request_media=media,native={"mediaType":media,"maxBytes":32768,"base64urlFromParameters":"/payload","sha256FromResource":"/sha256"},
+        preflight=checked,response=file_row,public=obj({"result":file_row}),select={"result":""},
+        equals=[equal("/id","file"),equal("/parentReference/driveId","drives/0")])
 
 
 if __name__ == "__main__":
     search()
+    checked_reads()
     site_content()
     documents()
     pkg.write()

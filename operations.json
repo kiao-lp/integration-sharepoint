@@ -8,7 +8,11 @@
     "contract": "openapi.json",
     "method": "GET",
     "path": "/v1.0/drives/{drive}/items/{file}/content",
-    "requires": "private-graph-download"
+    "artifact": {
+      "mediaType": "application/octet-stream",
+      "maxBytes": 1048576,
+      "sha256FromResource": "/sha256"
+    }
   },
   "sharepoint.file.get": {
     "contract": "openapi.json",
@@ -33,8 +37,7 @@
   "sharepoint.file.replace": {
     "contract": "openapi.json",
     "method": "PUT",
-    "path": "/v1.0/drives/{drive}/items/{file}/content",
-    "requires": "file-version-check-and-binary-request"
+    "path": "/v1.0/drives/{drive}/items/{file}/content"
   },
   "sharepoint.item.edit": {
     "contract": "openapi.json",
@@ -64,8 +67,7 @@
   "sharepoint.page.edit": {
     "contract": "openapi.json",
     "method": "PATCH",
-    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage",
-    "requires": "page-version-check"
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage"
   },
   "sharepoint.page.get": {
     "contract": "openapi.json",
@@ -80,14 +82,12 @@
   "sharepoint.page.publish": {
     "contract": "openapi.json",
     "method": "POST",
-    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/publish",
-    "requires": "page-version-check-and-empty-response"
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/publish"
   },
   "sharepoint.part.edit": {
     "contract": "openapi.json",
     "method": "PATCH",
-    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/webParts/{part}",
-    "requires": "page-version-and-text-part-check"
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/webParts/{part}"
   },
   "sharepoint.part.get": {
     "contract": "openapi.json",
