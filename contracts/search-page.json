@@ -1,0 +1,317 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Sharepoint Cloud",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://graph.microsoft.com"
+    }
+  ],
+  "security": [
+    {
+      "graphApplication": []
+    }
+  ],
+  "paths": {
+    "/v1.0/search/query": {
+      "post": {
+        "operationId": "sharepoint.search.page",
+        "responses": {
+          "200": {
+            "description": "Provider success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "hitsContainers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "hits": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "hitId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 255
+                                      },
+                                      "resource": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128,
+                                            "pattern": "^[A-Za-z0-9_!.,-]+$"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 255
+                                          },
+                                          "sharepointIds": {
+                                            "type": "object",
+                                            "properties": {
+                                              "siteId": {
+                                                "const": "22222222-2222-4222-8222-222222222222"
+                                              },
+                                              "webId": {
+                                                "const": "33333333-3333-4333-8333-333333333333"
+                                              },
+                                              "tenantId": {
+                                                "const": "11111111-1111-4111-8111-111111111111"
+                                              }
+                                            },
+                                            "additionalProperties": true,
+                                            "required": [
+                                              "siteId",
+                                              "webId"
+                                            ]
+                                          }
+                                        },
+                                        "additionalProperties": true,
+                                        "required": [
+                                          "id",
+                                          "sharepointIds"
+                                        ]
+                                      }
+                                    },
+                                    "additionalProperties": true,
+                                    "required": [
+                                      "resource"
+                                    ]
+                                  },
+                                  "minItems": 0,
+                                  "maxItems": 25
+                                },
+                                "moreResultsAvailable": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": true,
+                              "required": [
+                                "hits",
+                                "moreResultsAvailable"
+                              ]
+                            },
+                            "minItems": 1,
+                            "maxItems": 1
+                          }
+                        },
+                        "additionalProperties": true,
+                        "required": [
+                          "hitsContainers"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": true,
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entityTypes": {
+                          "const": [
+                            "driveItem"
+                          ]
+                        },
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "queryString": {
+                              "type": "string",
+                              "enum": [
+                                "guide",
+                                "architecture"
+                              ]
+                            },
+                            "queryTemplate": {
+                              "const": "({searchTerms}) AND Path:\"https://example.sharepoint.com/sites/Engineering\" AND FileType:aspx"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "required": [
+                            "queryString",
+                            "queryTemplate"
+                          ]
+                        },
+                        "region": {
+                          "const": "EUR"
+                        },
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "size": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 25
+                        },
+                        "fields": {
+                          "const": [
+                            "id",
+                            "name",
+                            "sharepointIds",
+                            "parentReference"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "entityTypes",
+                        "query",
+                        "region",
+                        "from",
+                        "size",
+                        "fields"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "requests"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "graphApplication": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://login.microsoftonline.com/11111111-1111-4111-8111-111111111111/oauth2/v2.0/token",
+            "scopes": {}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SearchPageResource": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "const": "example.sharepoint.com,22222222-2222-4222-8222-222222222222,33333333-3333-4333-8333-333333333333"
+          },
+          "web": {
+            "const": "33333333-3333-4333-8333-333333333333"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "site",
+          "web"
+        ]
+      },
+      "SearchPagePublic": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hitId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "resource": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9_!.,-]+$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "sharepointIds": {
+                      "type": "object",
+                      "properties": {
+                        "siteId": {
+                          "const": "22222222-2222-4222-8222-222222222222"
+                        },
+                        "webId": {
+                          "const": "33333333-3333-4333-8333-333333333333"
+                        },
+                        "tenantId": {
+                          "const": "11111111-1111-4111-8111-111111111111"
+                        }
+                      },
+                      "additionalProperties": true,
+                      "required": [
+                        "siteId",
+                        "webId"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true,
+                  "required": [
+                    "id",
+                    "sharepointIds"
+                  ]
+                }
+              },
+              "additionalProperties": true,
+              "required": [
+                "resource"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 25
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "more"
+        ]
+      }
+    }
+  }
+}

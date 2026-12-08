@@ -1,0 +1,151 @@
+{
+  "integration": "sharepoint",
+  "usages": [
+    {
+      "famille": "Index Microsoft Search",
+      "ressource": "site accordé et type page/file/item, région de la connexion",
+      "oracle": "Même ID, type et ordre paginé ; confirmer l’appartenance du hit au site avant exposition.",
+      "correspondances": [
+        {
+          "ancien": "search --kind page",
+          "operationId": "sharepoint.search.page"
+        },
+        {
+          "ancien": "search --kind file",
+          "operationId": "sharepoint.search.file"
+        },
+        {
+          "ancien": "search --kind item",
+          "operationId": "sharepoint.search.item"
+        }
+      ],
+      "testHistoriquePartiel": "test_client_credentials_and_page_search"
+    },
+    {
+      "famille": "site",
+      "ressource": "tenant/site ou chemin relatif à l’hôte fixé",
+      "oracle": "Comparer ID composite et nom du site après résolution ; filtrer la découverte.",
+      "correspondances": [
+        {
+          "ancien": "site get",
+          "operationId": "sharepoint.site.get"
+        },
+        {
+          "ancien": "site search",
+          "operationId": "sharepoint.site.search"
+        }
+      ],
+      "testHistoriquePartiel": "test_site_resolution_and_continuation"
+    },
+    {
+      "famille": "page",
+      "ressource": "site/page/ETag",
+      "oracle": "Comparer titre et canvas, sauvegarde de la version lue et publishingState après soumission, y compris approbation en attente.",
+      "correspondances": [
+        {
+          "ancien": "page list",
+          "operationId": "sharepoint.page.list"
+        },
+        {
+          "ancien": "page get",
+          "operationId": "sharepoint.page.get"
+        },
+        {
+          "ancien": "page edit",
+          "operationId": "sharepoint.page.edit"
+        },
+        {
+          "ancien": "page publish",
+          "operationId": "sharepoint.page.publish"
+        }
+      ],
+      "testHistoriquePartiel": "test_stale_page_draft_stops_before_writing"
+    },
+    {
+      "famille": "part",
+      "ressource": "site/page/web part texte/ETag",
+      "oracle": "Après relecture une seule partie contient le HTML modifié ; les autres restent identiques.",
+      "correspondances": [
+        {
+          "ancien": "part edit",
+          "operationId": "sharepoint.part.edit"
+        }
+      ],
+      "testHistoriquePartiel": "test_part_edit_targets_only_the_existing_text_part"
+    },
+    {
+      "famille": "list",
+      "ressource": "site/liste/colonnes",
+      "oracle": "Comparer ID/nom des listes et noms internes/types des colonnes accordées.",
+      "correspondances": [
+        {
+          "ancien": "list list",
+          "operationId": "sharepoint.list.list"
+        },
+        {
+          "ancien": "list columns",
+          "operationId": "sharepoint.list.columns"
+        }
+      ]
+    },
+    {
+      "famille": "item",
+      "ressource": "site/liste/item, colonnes accordées, If-Match",
+      "oracle": "Comparer valeurs sélectionnées, ETag et ordre. Colonne interdite ou conflit 412 : aucun changement.",
+      "correspondances": [
+        {
+          "ancien": "item list",
+          "operationId": "sharepoint.item.list"
+        },
+        {
+          "ancien": "item get",
+          "operationId": "sharepoint.item.get"
+        },
+        {
+          "ancien": "item edit",
+          "operationId": "sharepoint.item.edit"
+        }
+      ],
+      "testHistoriquePartiel": "test_list_update_passes_reviewed_precondition_on_fields"
+    },
+    {
+      "famille": "drive",
+      "ressource": "site et bibliothèques autorisées",
+      "oracle": "Comparer les drive IDs rattachés au site.",
+      "correspondances": [
+        {
+          "ancien": "drive list",
+          "operationId": "sharepoint.drive.list"
+        }
+      ]
+    },
+    {
+      "famille": "file",
+      "ressource": "site/drive/dossier/item ; droit sur les octets et ETag",
+      "oracle": "Comparer id, nom, version et SHA-256 des octets. Le client écrit exclusivement dans sa destination locale. Vérifier le conflit et la confidentialité de downloadUrl.",
+      "correspondances": [
+        {
+          "ancien": "file list",
+          "operationId": "sharepoint.file.list"
+        },
+        {
+          "ancien": "file get",
+          "operationId": "sharepoint.file.get"
+        },
+        {
+          "ancien": "file download",
+          "operationId": "sharepoint.file.download"
+        },
+        {
+          "ancien": "file rename",
+          "operationId": "sharepoint.file.rename"
+        },
+        {
+          "ancien": "file replace",
+          "operationId": "sharepoint.file.replace"
+        }
+      ],
+      "testHistoriquePartiel": "test_file_replacement_preserves_binary_bytes_and_hides_download_url"
+    }
+  ]
+}

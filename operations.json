@@ -1,0 +1,122 @@
+{
+  "sharepoint.drive.list": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/drives"
+  },
+  "sharepoint.file.download": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/drives/{drive}/items/{file}/content",
+    "requires": "private-graph-download"
+  },
+  "sharepoint.file.get": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/drives/{drive}/items/{file}"
+  },
+  "sharepoint.file.list": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/drives/{drive}/items/{folder}/children"
+  },
+  "sharepoint.file.list_root": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/drives/{drive}/root/children"
+  },
+  "sharepoint.file.rename": {
+    "contract": "openapi.json",
+    "method": "PATCH",
+    "path": "/v1.0/drives/{drive}/items/{file}"
+  },
+  "sharepoint.file.replace": {
+    "contract": "openapi.json",
+    "method": "PUT",
+    "path": "/v1.0/drives/{drive}/items/{file}/content",
+    "requires": "file-version-check-and-binary-request"
+  },
+  "sharepoint.item.edit": {
+    "contract": "openapi.json",
+    "method": "PATCH",
+    "path": "/v1.0/sites/{site}/lists/{list}/items/{item}/fields"
+  },
+  "sharepoint.item.get": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/lists/{list}/items/{item}"
+  },
+  "sharepoint.item.list": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/lists/{list}/items"
+  },
+  "sharepoint.list.columns": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/lists/{list}/columns"
+  },
+  "sharepoint.list.list": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/lists"
+  },
+  "sharepoint.page.edit": {
+    "contract": "openapi.json",
+    "method": "PATCH",
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage",
+    "requires": "page-version-check"
+  },
+  "sharepoint.page.get": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage"
+  },
+  "sharepoint.page.list": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/pages/microsoft.graph.sitePage"
+  },
+  "sharepoint.page.publish": {
+    "contract": "openapi.json",
+    "method": "POST",
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/publish",
+    "requires": "page-version-check-and-empty-response"
+  },
+  "sharepoint.part.edit": {
+    "contract": "openapi.json",
+    "method": "PATCH",
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/webParts/{part}",
+    "requires": "page-version-and-text-part-check"
+  },
+  "sharepoint.part.get": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}/pages/{page}/microsoft.graph.sitePage/webParts/{part}"
+  },
+  "sharepoint.search.file": {
+    "contract": "contracts/search-file.json",
+    "method": "POST",
+    "path": "/v1.0/search/query"
+  },
+  "sharepoint.search.item": {
+    "contract": "contracts/search-item.json",
+    "method": "POST",
+    "path": "/v1.0/search/query"
+  },
+  "sharepoint.search.page": {
+    "contract": "contracts/search-page.json",
+    "method": "POST",
+    "path": "/v1.0/search/query"
+  },
+  "sharepoint.site.get": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites/{site}"
+  },
+  "sharepoint.site.search": {
+    "contract": "openapi.json",
+    "method": "GET",
+    "path": "/v1.0/sites"
+  }
+}
