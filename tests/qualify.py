@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -219,6 +220,9 @@ def session(binary,temp,witness,grant_cases,rev):
         records=[json.loads(line) for line in audit.splitlines() if line.startswith("{")]
         if p.returncode == 0:
             check(any("operation" in record for record in records),"missing worker audit records")
+            check(all(set(r)=={"time","level","msg","component","integration","operation","status"} and
+                      r["msg"]=="delegated HTTP call" and r["component"]=="http-broker" for r in records),
+                  "unexpected field in caller audit")
             if hasattr(witness,"audit_records"):
                 witness.audit_records += len(records)
         for path in (directory/"account").rglob("*"):
@@ -254,12 +258,15 @@ def protocol_tests(binary,temp,witness,all_cases,rev):
     c=by_id[op]
     proved=[]
     gaps=[]
+    exchange_evidence={}
     witness.reset(c)
     with session(binary,temp,witness,[c],rev) as (sock,proc,_):
         before=witness.exchanges
         assert_ok(sock,c);assert_ok(sock,c,True)
         check(witness.exchanges==before+1,"token reused inside execution")
-        original_count=len(witness.requests)
+        exchange_evidence.update(origineService=witness.origin,origineEmetteur=witness.issuer,
+            cheminJeton=witness.token_path,echangesPourDeuxAppels=1,protocole="regional-client-key" if SERVICE=="xray" else "client_credentials",
+            audience="origine Xray du droit" if SERVICE=="xray" else "https://graph.microsoft.com/.default")
         foreign={**c["resource"],**({"project":"DEV"} if SERVICE=="xray" else {"drive":"b!Finance"})}
         trials=[]
         for shell in (False,True):
@@ -283,7 +290,11 @@ def protocol_tests(binary,temp,witness,all_cases,rev):
         check(invoke(sock,c,shell=True)[1].get("status")==502,"upstream auth error")
         witness.mode="expired"
         calls=len(witness.requests)
-        check(invoke(sock,c,shell=True)[1].get("status")==502 and len(witness.requests)==calls,"expired exchange reached business service")
+        for shell in (False,True):
+            check(invoke(sock,c,shell=shell)[1].get("status")==502 and len(witness.requests)==calls,
+                  "expired exchange reached business service")
+            trials.append({"appelant":"curl" if shell else "client","essai":"jeton-emis-expire","status":502,"envois":0})
+        exchange_evidence["envoisAvecJetonExpire"]=len(witness.requests)-calls
         witness.mode="normal"
         witness.lifetime=1
         assert_ok(sock,c)
@@ -292,6 +303,8 @@ def protocol_tests(binary,temp,witness,all_cases,rev):
         witness.lifetime=3600
         assert_ok(sock,c)
         check(witness.exchanges==n+1,"no renewal after expiration")
+        exchange_evidence["echangesPourRenouvellement"]=witness.exchanges-n
+        witness.exchange_evidence=exchange_evidence
         proc.stdin.write('"revoke"\n');proc.stdin.flush()
         line=proc.stdout.readline()
         check(line.strip()=="true","test owner revoke ack "+repr(line[:90]))
@@ -382,9 +395,11 @@ def main():
                         wire=record["requete"] if "requete" in record else record["requetes"][-1]
                         check((wire["method"],wire["path"])==(case["method"],case["path"]),case["id"]+" historical route")
                         expected_body=wire.get("body")
-                        if case["kind"]=="graphql" and case["mutation"]:
-                            variables={k.removeprefix(case["field"]+"_"):v for k,v in expected_body["variables"].items()}
-                            expected_body={"variables":variables}
+                        observed={k:v[0] for k,v in wire["query"].items()}
+                        for name,value in observed.items():
+                            if name not in ("$select","$expand"):
+                                check(value==case["query"].get(name),case["id"]+" historical query")
+                        check(expected_body==case["body"],case["id"]+" historical body")
                         if case.get("etag"):
                             check(wire["ifMatch"]==case["etag"],case["id"]+" historical version")
                         apply_effect(case,expected_body,reference_state)
@@ -395,6 +410,9 @@ def main():
                             check(witness.writes==int(case["mutation"]) and witness.state==reference_state and len(witness.requests)==1,
                                   case["id"]+" business effect differs")
                         evidence.append({"operationId":case["id"],"appelsParClient":1,"mutationsParClient":witness.writes,
+                            "appelants":{"client":{"status":200,"envois":1},"curl":{"status":200,"envois":1}},
+                            "methode":case["method"],"cheminTemoin":case["path"],"etatCompare":True,
+                            "sha256RequeteHistorique":hashlib.sha256(dumps(wire).encode()).hexdigest(),
                             "sha256Projection":hashlib.sha256(json.dumps(case["public"],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()})
                 print(SERVICE,len(evidence),"/",len(chosen),flush=True)
             protocols,gaps=protocol_tests(args.session,temp,witness,listed,rev)
@@ -403,7 +421,7 @@ def main():
             witness.shutdown();thread.join();witness.server_close()
         proof={"revision":{k:receipts[0][k] for k in ("integration","commit","contractSha256","manifestSha256")},
                "fichiersContrat":receipts[0]["contractFiles"],"appels":["scripts/client.py","curl sur socket Unix"],
-               "operations":evidence,"controles":protocols,"echangesTLS":witness.exchanges,"controlesNonSatisfaits":gaps,"confidentialite":witness.privacy_trials,"lignesAuditVerifiees":witness.audit_records}
+               "operations":evidence,"controles":protocols,"echangesTLS":witness.exchanges,"controlesNonSatisfaits":gaps,"confidentialite":witness.privacy_trials,"preuveEchange":witness.exchange_evidence,"lignesAuditVerifiees":witness.audit_records}
         if args.out:
             args.out.write_text(json.dumps(proof,indent=2,sort_keys=True,ensure_ascii=False)+"\n")
         print(SERVICE,len(evidence),"operations;",len(protocols),"controls passed;",len(gaps),"open observations")

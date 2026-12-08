@@ -208,11 +208,12 @@ def documents():
         artifact={"mediaType":media,"maxBytes":1048576,"sha256FromResource":"/sha256"},
         extra_responses={"302":{"description":"Private temporary download",
                                 "headers":{"Location":{"schema":{"type":"string","format":"uri"}}}}})
+    written = obj({"id":guid,"size":integer(0,2**53-1),"eTag":etag}, ["id"])
     pkg.operation("file.replace","PUT",content_path,resource_schema=obj(file_keys),
         params=[*target,("header","If-Match",etag,resource("etag"),True)],body=native_binary,
         request_media=media,native={"mediaType":media,"maxBytes":32768,"base64urlFromParameters":"/payload","sha256FromResource":"/sha256"},
-        preflight=checked,response=file_row,public=obj({"result":file_row}),select={"result":""},
-        equals=[equal("/id","file"),equal("/parentReference/driveId","drives/0")])
+        preflight=checked,response={**written,"additionalProperties":True},public=obj({"result":written}),select={"result":""},
+        equals=[equal("/id","file")])
 
 
 if __name__ == "__main__":
